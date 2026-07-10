@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Library - Receive Book</title>
+    <style>
+        /* CSS: Vibrant, modern library theme */
+        :root {
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --primary-color: #1e3a8a; /* Deep Library Blue */
+            --primary-hover: #172554;
+            --secondary-color: #0d9488; /* Teal Accent */
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border-color: #cbd5e1;
+            --btn-success: #10b981;
+            --btn-success-hover: #059669;
+            --btn-danger: #ef4444;
+            --btn-danger-hover: #dc2626;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 650px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+        }
+
+         h1 {
+            margin: 0;
+            font-size: 30px;
+            /* Colorful gradient text */
+            background: linear-gradient(to right, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        h2 {
+            margin: 5px 0;
+            font-size: 25px;
+            color: #ff758c;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            padding: 6px 16px;
+            cursor: pointer;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            color: var(--text-main);
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: #cbd5e1;
+            transform: translateX(-2px);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        input, select {
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            background-color: #f8fafc;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--secondary-color);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .button-group {
+            margin-top: 35px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .btn-add {
+            background-color: var(--btn-success);
+            color: white;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-add:hover {
+            background-color: var(--btn-success-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-clear {
+            background-color: var(--btn-danger);
+            color: white;
+            box-shadow: 0 4px 6px rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-clear:hover {
+            background-color: var(--btn-danger-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Responsive styling for smaller devices */
+        @media (max-width: 500px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Digital Library</h1>
+            <h2>Return Book</h2>
+            <button class="back-btn"  onclick="window.location.href='stdhomepage.html'">← Back</button>
+        </header>
+             
+        <form id="libraryForm">
+            <div class="form-grid">
+                <!-- Row 1 -->
+                <div class="form-group">
+                    <label for="returnDate">Recieve Date:</label>
+                    <input type="date" id="returnDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="returnDate">Return Date:</label>
+                    <input type="date" id="returnDate" required>
+                </div>
+                
+                <!-- Row 2 -->
+                <div class="form-group">
+                    <label for="bookId">Book ID:</label>
+                    <input type="text" id="bookId" placeholder="Enter ID" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookName">Book Name:</label>
+                    <input type="text" id="bookName" placeholder="Enter Name" required>
+                </div>
+
+                <!-- Row 3 -->
+                <div class="form-group">
+                    <label for="memberId">Member ID:</label>
+                    <input type="text" id="memberId" placeholder="Enter ID" required>
+                </div>
+                <div class="form-group">
+                    <label for="memberName">Member Name:</label>
+                    <input type="text" id="memberName" placeholder="Enter Name" required>
+                </div>
+
+                <!-- Row 4 -->
+                <div class="form-group full-width">
+                    <label for="authorName">Author Name:</label>
+                    <input type="text" id="authorName" placeholder="Author Name" required>
+                </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn btn-add">Return</button>
+                <button type="button" class="btn btn-clear" onclick="clearForm()">Clear Form</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('libraryForm');
+        
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                receiveDate: document.getElementById('receiveDate').value,
+                returnDate: document.getElementById('returnDate').value,
+                bookId: document.getElementById('bookId').value,
+                bookName: document.getElementById('bookName').value,
+                memberId: document.getElementById('memberId').value,
+                memberName: document.getElementById('memberName').value,
+                authorName: document.getElementById('authorName').value,
+                
+            };
+            
+            console.log("Data Submitted:", formData);
+            alert("Book Entry Added Successfully!");
+            form.reset();
+        });
+
+        function clearForm() {
+            if(confirm("Are you sure you want to clear the form?")) {
+                form.reset();
+            }
+        }
+    </script>
+</body>
+</html>

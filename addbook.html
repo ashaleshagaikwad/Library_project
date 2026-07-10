@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Library - Add Book</title>
+    <style>
+        /* Modern Colorful CSS Styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* Vibrant gradient background */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 40px;
+            border-radius: 16px;
+            /* Deep, soft neon shadow */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            width: 400px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        h2 {
+            margin: 0;
+            font-size: 26px;
+            /* Colorful gradient text */
+            background: linear-gradient(to right, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        h3 {
+            margin: 5px 0;
+            font-size: 16px;
+            color: #ff758c;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: bold;
+        }
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 6px 14px;
+            border: 2px solid #ff758c;
+            background: transparent;
+            color: #ff758c;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+        .back-btn:hover {
+            background: #ff758c;
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 117, 140, 0.4);
+        }
+        .form-group {
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+        }
+        label {
+            flex: 1;
+            font-weight: bold;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        input {
+            flex: 1.8;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        /* Color shifts when user clicks into inputs */
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.3);
+            background-color: #f7fafc;
+        }
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            border-top: 2px solid #edf2f7;
+            padding-top: 20px;
+        }
+        button.action-btn {
+            flex: 1;
+            padding: 12px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 15px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        /* Vibrant primary action button */
+        button.action-btn[onclick="addBook()"] {
+            background: linear-gradient(to right, #48bb78, #38a169);
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+        }
+        button.action-btn[onclick="addBook()"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(72, 187, 120, 0.4);
+        }
+        /* Vibrant secondary clear button */
+        button.action-btn[onclick="clearForm()"] {
+            background: linear-gradient(to right, #ed8936, #dd6b20);
+            box-shadow: 0 4px 12px rgba(237, 137, 54, 0.3);
+        }
+        button.action-btn[onclick="clearForm()"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(237, 137, 54, 0.4);
+        }
+        button.action-btn:active {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- FIXED BACK BUTTON: Changed alert to a location redirect -->
+        <button class="back-btn" onclick="window.location.href='adminhome.html'">← Back</button>
+        <header>
+            <h2>Digital Library</h2>
+            <h3>Add Book</h3>
+        </header>
+        <form id="bookForm">
+            <div class="form-group">
+                <label for="purchaseDate">Purchase Date:</label>
+                <input type="date" id="purchaseDate">
+            </div>
+            <div class="form-group">
+                <label for="bookId">Book ID:</label>
+                <input type="text" id="bookId" placeholder="e.g. B-101">
+            </div>
+            <div class="form-group">
+                <label for="bookName">Book Name:</label>
+                <input type="text" id="bookName" placeholder="e.g. The Great Gatsby">
+            </div>
+            <div class="form-group">
+                <label for="bookCategory">Book Category:</label>
+                <input type="text" id="bookCategory" placeholder="e.g. Fiction">
+            </div>
+            <div class="form-group">
+                <label for="authorName">Author Name:</label>
+                <input type="text" id="authorName" placeholder="e.g. F. Scott Fitzgerald">
+            </div>
+            <div class="form-group">
+                <label for="bookPrice">Book Price :</label>
+                <input type="number" id="bookPrice" placeholder="e.g. 15.99">
+            </div>
+            <div class="button-group">
+                <button type="button" class="action-btn" onclick="addBook()">Add</button>
+                <button type="button" class="action-btn" onclick="clearForm()">Clear</button>
+            </div>
+        </form>
+    </div>
+    <script>
+        function addBook() {
+            const bookData = {
+                date: document.getElementById('purchaseDate').value,
+                id: document.getElementById('bookId').value,
+                name: document.getElementById('bookName').value,
+                category: document.getElementById('bookCategory').value,
+                author: document.getElementById('authorName').value,
+                price: document.getElementById('bookPrice').value
+            };
+            if(bookData.id && bookData.name) {
+                console.log("Book Saved:", bookData);
+                alert(" Book added successfully!");
+                clearForm();
+            } else {
+                alert("⚠️ Please fill in the Book ID and Name.");
+            }
+        }
+        function clearForm() {
+            document.getElementById('bookForm').reset();
+        }
+    </script>
+</body>
+</html>

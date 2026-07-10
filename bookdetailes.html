@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Database Hub</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); padding: 2rem 1rem; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 1100px; display: flex; flex-direction: column; gap: 1.5rem; }
+        header { text-align: center; margin-bottom: 0.5rem; }
+        header h1 { color: var(--primary-color); font-size: 2.2rem; margin-bottom: 0.5rem; }
+        header p { color: var(--text-muted); }
+        
+        .action-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+        .search-bar { flex-grow: 1; max-width: 400px; padding: 0.65rem; border: 1px solid var(--border-color); border-radius: 6px; outline: none; }
+        .search-bar:focus { border-color: var(--primary-color); }
+        .nav-btn { width: auto; padding: 0.65rem 1.5rem; background-color: var(--primary-color); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; }
+        .nav-btn:hover { background-color: var(--primary-hover); }
+
+        .card { background: var(--card-bg); padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+        th { background-color: #f1f5f9; color: var(--text-muted); padding: 1rem; font-weight: 600; border-bottom: 2px solid var(--border-color); }
+        td { padding: 1rem; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        tr:hover { background-color: #f8fafc; }
+        
+        .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 50px; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+        .badge-available { background-color: #d1fae5; color: #065f46; }
+        .badge-borrowed { background-color: #fef3c7; color: #92400e; }
+        
+        .delete-btn { background: transparent; color: #ef4444; padding: 0.35rem 0.6rem; border: 1px solid #fecaca; border-radius: 4px; font-size: 0.85rem; cursor: pointer; }
+        .delete-btn:hover { background-color: #fef2f2; color: #b91c1c; }
+        .no-data { text-align: center; color: var(--text-muted); padding: 2rem !important; font-style: italic; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Library Database Hub</h1>
+            <p>Manage and track book inventories seamlessly</p>
+        </header>
+
+        <div class="action-row">
+            <input type="text" id="searchBar" class="search-bar" placeholder="Search by name, author, or ID...">
+            <a href="addbook.html" class="nav-btn">+ Add New Book</a>
+        </div>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Book Name</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default Mock Data
+        const initialBooks = [
+            { id: "B-902", name: "Clean Code", author: "Robert C. Martin", category: "Technology", status: "Available" },
+            { id: "B-411", name: "Dune", author: "Frank Herbert", category: "Sci-Fi & Fantasy", status: "Borrowed" },
+            { id: "B-154", name: "Educated", author: "Tara Westover", category: "Biography", status: "Available" }
+        ];
+
+        // Fetch from LocalStorage or seed initial data
+        let books = JSON.parse(localStorage.getItem('libraryBooks'));
+        if (!books) {
+            books = initialBooks;
+            localStorage.setItem('libraryBooks', JSON.stringify(books));
+        }
+
+        const bookTableBody = document.getElementById('bookTableBody');
+        const searchBar = document.getElementById('searchBar');
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function renderTable(dataToRender) {
+            bookTableBody.innerHTML = '';
+            if (dataToRender.length === 0) {
+                bookTableBody.innerHTML = `<tr><td colspan="6" class="no-data">No book items match your criteria.</td></tr>`;
+                return;
+            }
+
+            dataToRender.forEach((book) => {
+                const tr = document.createElement('tr');
+                const statusClass = book.status.toLowerCase() === 'available' ? 'badge-available' : 'badge-borrowed';
+                
+                tr.innerHTML = `
+                    <td><strong>${escapeHtml(book.id)}</strong></td>
+                    <td>${escapeHtml(book.name)}</td>
+                    <td>${escapeHtml(book.author)}</td>
+                    <td>${escapeHtml(book.category)}</td>
+                    <td><span class="badge ${statusClass}">${escapeHtml(book.status)}</span></td>
+                    <td><button class="delete-btn" onclick="deleteBook('${book.id}')">Delete</button></td>
+                `;
+                bookTableBody.appendChild(tr);
+            });
+        }
+
+        function deleteBook(id) {
+            books = books.filter(book => book.id !== id);
+            localStorage.setItem('libraryBooks', JSON.stringify(books));
+            filterBooks();
+        }
+
+        function filterBooks() {
+            const query = searchBar.value.toLowerCase();
+            const filtered = books.filter(book => 
+                book.name.toLowerCase().includes(query) || 
+                book.author.toLowerCase().includes(query) || 
+                book.id.toLowerCase().includes(query)
+            );
+            renderTable(filtered);
+        }
+
+        searchBar.addEventListener('input', filterBooks);
+        
+        // Initial execution
+        renderTable(books);
+    </script>
+</body>
+</html>

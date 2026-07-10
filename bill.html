@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management - Billing System</title>
+    <style>
+        /* CSS Reset & Variables */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #2ecc71;
+            --danger: #e74c3c;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --border: #dcdde1;
+        }
+
+        body {
+            background-color: #eef2f3;
+            color: var(--dark);
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Container Layout */
+        .bill-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 850px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            border-top: 8px solid var(--primary);
+        }
+
+        /* Typography & Header */
+        h2 {
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-size: 28px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            color: var(--secondary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            margin: 20px 0 15px 0;
+            font-weight: 600;
+        }
+
+        /* Form Layout Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #555;
+        }
+
+        input, select {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 5px rgba(44, 62, 80, 0.2);
+        }
+
+        input[readonly] {
+            background-color: #f1f2f6;
+            cursor: not-allowed;
+        }
+
+        /* Calculation Helper text */
+        .helper-text {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-top: 4px;
+        }
+
+        /* Invoice Summary Box */
+        .invoice-summary {
+            background: var(--light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .summary-row.total {
+            border-top: 2px dashed var(--border);
+            padding-top: 12px;
+            margin-bottom: 0;
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        /* Button Panel */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-secondary {
+            background-color: #7f8c8d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #95a5a6;
+        }
+
+        /* Printing Adjustments */
+        @media print {
+            body { background: white; padding: 0; }
+            .bill-container { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+            .btn-group, .helper-text { display: none; }
+            input, select { border: none; padding: 5px 0; background: transparent !important; }
+            input:focus, select:focus { box-shadow: none; }
+            .section-title { margin-top: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bill-container" id="billForm">
+        <h2>Library Invoice</h2>
+        
+        <form id="libraryBillForm" onsubmit="event.preventDefault();">
+            <!-- Member Metadata -->
+            <div class="section-title">Member Details</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="memberId">Member ID</label>
+                    <input type="text" id="memberId" placeholder="e.g., LIB-9482" required>
+                </div>
+                <div class="form-group">
+                    <label for="memberName">Full Name</label>
+                    <input type="text" id="memberName" placeholder="e.g., John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="memberType">Membership Tier</label>
+                    <select id="memberType" onchange="calculateBill()">
+                        <option value="Regular">Regular (Full Price)</option>
+                        <option value="Student">Student (10% Discount)</option>
+                        <option value="Premium">Premium (20% Discount)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Book and Date Specifications -->
+            <div class="section-title">Transaction Information</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="bookTitle">Book Title / ID</label>
+                    <input type="text" id="bookTitle" placeholder="e.g., Introduction to JS" required>
+                </div>
+                <div class="form-group">
+                    <label for="issueDate">Issue Date</label>
+                    <input type="date" id="issueDate" required onchange="calculateBill()">
+                </div>
+                <div class="form-group">
+                    <label for="returnDate">Actual Return Date</label>
+                    <input type="date" id="returnDate" required onchange="calculateBill()">
+                </div>
+            </div>
+
+            <!-- Pricing Controls -->
+            <div class="section-title">Fees & Rates</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="rentalRate">Base Rental Rate ($ / Day)</label>
+                    <input type="number" id="rentalRate" value="2.00" min="0" step="0.50" oninput="calculateBill()">
+                </div>
+                <div class="form-group">
+                    <label for="allowedDays">Allocated Free Period (Days)</label>
+                    <input type="number" id="allowedDays" value="7" min="0" oninput="calculateBill()">
+                    <span class="helper-text">Fines start compounding after this timeline</span>
+                </div>
+                <div class="form-group">
+                    <label for="fineRate">Overdue Penalty Fine ($ / Day)</label>
+                    <input type="number" id="fineRate" value="5.00" min="0" step="0.50" oninput="calculateBill()">
+                </div>
+            </div>
+
+            <!-- Real-Time Computed Statements -->
+            <div class="section-title">Calculations Breakdown</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label align="left">Total Duration Kept</label>
+                    <input type="text" id="totalDaysDisplay" readonly value="0 Days">
+                </div>
+                <div class="form-group">
+                    <label>Overdue Duration</label>
+                    <input type="text" id="overdueDaysDisplay" readonly value="0 Days">
+                </div>
+            </div>
+
+            <!-- Final Invoice Totals Dashboard -->
+            <div class="invoice-summary">
+                <div class="summary-row">
+                    <span>Base Rental Subtotal:</span>
+                    <span id="subtotalLabel">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Accumulated Overdue Penalties:</span>
+                    <span id="fineLabel" style="color: var(--danger); font-weight: 600;">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Membership Tier Discount:</span>
+                    <span id="discountLabel">-$0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Grand Total Due:</span>
+                    <span id="grandTotalLabel">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Operational Buttons -->
+            <div class="btn-group">
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">Clear Form</button>
+                <button type="button" class="btn btn-primary" onclick="printInvoice()">Print Bill / Save PDF</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Interactive JavaScript Engine Logic -->
+    <script>
+        // Form initialization on load
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+        });
